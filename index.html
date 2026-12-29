@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trail Guide">
+<title>Wabash Valley Trail Guide</title>
+<!--
+MIT License. Free to use, change and share.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+To add or fix a plant or tip, edit the PLANTS, HAZARDS or TIPS lists below.
+-->
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f1e7;color:#202418;font:18px/1.5 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{background:#2c4a2e;color:#fff;padding:14px 16px 0}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:23px;margin:0 0 2px}
+header small{opacity:.85}
+.sos{margin-top:8px;background:#fff;color:#8c1d10;border-radius:10px;padding:8px 12px;font-weight:600;font-size:16px}
+nav{display:flex;gap:6px;margin-top:10px}
+nav button{flex:1;border:0;border-radius:10px 10px 0 0;padding:12px 4px;background:#43633f;color:#fff;font:600 16px -apple-system,system-ui,sans-serif}
+nav button.on{background:#f3f1e7;color:#2c4a2e}
+main{padding:16px 16px 50px}
+.view{display:none}.view.on{display:block}
+label{display:block;font-weight:600;margin:10px 0 4px}
+select,input,textarea{width:100%;font:17px -apple-system,system-ui,sans-serif;padding:12px;border:1px solid #c9c4ae;border-radius:10px;background:#fff;color:#202418}
+textarea{min-height:80px}
+.btn{font:600 17px -apple-system,system-ui,sans-serif;border:0;border-radius:10px;padding:13px 18px;background:#2c4a2e;color:#fff;cursor:pointer}
+.btn.alt{background:#e2decb;color:#202418}
+.small{font-size:15px;padding:8px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.card{background:#fff;border:1px solid #ddd8c3;border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 4px;font-size:20px}
+.card p{margin:6px 0}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700}
+.deadly{background:#8c1d10;color:#fff}.danger{background:#8c1d10;color:#fff}.caution{background:#f7e7b0;color:#6b4d00}.harmless{background:#dde7d8;color:#2c4a2e}.poison{background:#f4d8c8;color:#8c2b10}.irritant{background:#f7e7b0;color:#6b4d00}.look{background:#dde7d8;color:#2c4a2e}
+.warn{background:#fbe3dc;border:2px solid #8c1d10;border-radius:12px;padding:12px 14px;margin:12px 0;color:#5c140a}
+.note{color:#5d6150;font-size:15px}
+.you{background:#2c4a2e;color:#fff;border-radius:14px;padding:10px 14px;margin:12px 0 0 40px;white-space:pre-wrap}
+.you img{display:block;max-width:180px;border-radius:8px;margin-bottom:6px}
+#preview img{max-width:120px;border-radius:8px;margin-top:8px;display:block}
+.ai{white-space:pre-wrap}
+ul{margin:6px 0;padding-left:22px}
+.pic img{display:block;width:100%;max-height:340px;object-fit:contain;background:#eeeadb;border-radius:10px;margin:8px 0 2px}.pic a{font-size:13px;color:#5d6150}
+details{background:#fff;border:1px solid #ddd8c3;border-radius:12px;padding:12px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Wabash Valley Trail Guide</h1>
+  <small>Plants, wildlife and safety for Terre Haute and nearby</small>
+  <div class="sos">Emergency: 911 &nbsp;·&nbsp; Poison Control: 1-800-222-1222<br>Don't touch or eat anything because of this app.</div>
+  <nav>
+    <button data-tab="ask" class="on">Ask</button>
+    <button data-tab="plants">Field guide</button>
+    <button data-tab="tips">Survival</button>
+    <button data-tab="saved">Saved</button>
+    <button data-tab="more">Settings</button>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<section class="view on" id="v-ask">
+  <label for="pick">Pick a plant, animal or bug</label>
+  <select id="pick"></select>
+  <label for="spot">Where are you right now?</label>
+  <select id="spot">
+    <option value="">Choose a spot</option>
+    <option value="woods">In the woods / on a trail</option>
+    <option value="water">By a creek, river, pond or marsh</option>
+    <option value="field">Field, roadside or fence row</option>
+    <option value="yard">Backyard or park</option>
+    <option value="camp">At a campsite</option>
+  </select>
+  <div class="row"><button class="btn alt small" id="locate">Check my location</button></div>
+  <div class="note" id="where">Set for Terre Haute, Indiana.</div>
+  <div id="chat" aria-live="polite"></div>
+  <label for="q">Ask a question, or describe what you see</label>
+  <textarea id="q" placeholder="Example: tall plant by the creek, white flower clusters, purple spots on the stem"></textarea>
+  <div id="preview"></div>
+  <div class="row">
+    <button class="btn" id="go">Submit</button>
+    <label class="btn alt" style="margin:0">Take or choose photo<input type="file" id="file" accept="image/*" style="display:none"></label>
+    <button class="btn alt" id="clear">Clear</button>
+  </div>
+</section>
+
+<section class="view" id="v-plants">
+  <div class="warn">Matches are only possibilities. Don't touch, catch or taste anything to check it.</div>
+  <div class="row"><button class="btn alt small" data-f="all">All</button><button class="btn alt small" data-f="plant">Plants</button><button class="btn alt small" data-f="animal">Animals</button><button class="btn alt small" data-f="bug">Bugs</button></div>
+  <div class="row"><button class="btn small" id="savepics">Save pictures for offline</button></div>
+  <p class="note" id="picstatus"></p>
+  <div id="plantlist"></div>
+</section>
+
+<section class="view" id="v-tips">
+  <h2>Hazards: what to do</h2><div id="hazlist"></div>
+  <h2>General outdoor tips</h2><div id="tiplist"></div>
+</section>
+
+<section class="view" id="v-saved">
+  <h2>Favorites</h2><div id="favs"></div>
+  <h2>Error reports</h2><div id="reports"></div>
+</section>
+
+<section class="view" id="v-more">
+  <div class="card">
+    <h3>Photo identification key</h3>
+    <p>Photos need internet and a free Google Gemini key from aistudio.google.com. Paste your key here once, even if you already added it to Home Care Coach.</p>
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" placeholder="Paste key here">
+    <div class="row"><button class="btn" id="savekey">Save and test</button></div>
+    <p id="keystatus"></p>
+    <p class="note">On Google's free tier, what you send may be used to improve Google's products. Don't send photos of people or anything private.</p>
+  </div>
+  <div class="card">
+    <h3>Report a mistake</h3>
+    <p>Tell us what was wrong. It's saved on this iPad, and you can copy it or post it to the project on GitHub.</p>
+    <button class="btn" id="report">Report a mistake</button>
+    <div id="reportform"></div>
+  </div>
+  <div class="card"><h3>About</h3><p>Free and open source (MIT License). All plant and tip data is inside index.html, so anyone can change and share it. It is a learning aid, not a substitute for an expert or emergency care.</p></div>
+</section>
+</main>
+
+<script>
+"use strict";
+/* ===== DATA ===== */
+// [id, name, type, how to spot it, where, what to do, keywords, habitats]
+var PLANTS=[
+["ivy","Poison ivy","irritant","Three leaflets, the middle one on a longer stalk. Vine (often hairy), shrub or ground cover. Whitish berries. Red leaves in fall. In winter, watch for hairy vines on tree trunks.","Very common: woods edges, trails, fence rows, yards.","Rinse right away with soap (dish soap works) or rubbing alcohol and lots of water. Wash clothes, tools and pets. Never burn it. Call 911 for trouble breathing or swelling of the face or throat.","three leaves,3 leaves,leaflets,leaves of three,hairy vine,vine,white berries,shiny,itch,rash,red leaves","woods yard camp field"],
+["sumac","Poison sumac","irritant","Shrub or small tree. 7-13 smooth-edged leaflets in pairs with one at the tip, reddish stems, hanging pale berries.","Uncommon here. Wet, boggy ground.","Same as poison ivy. Never burn it.","7 leaflets,reddish stem,white berries,hanging berries,shrub,bog,swamp,smooth edges,rash","water"],
+["phem","Poison hemlock","deadly","Tall (often over head height), lacy fern-like leaves, umbrella clusters of tiny white flowers, smooth hairless stem with PURPLE BLOTCHES.","Common: roadsides, ditches, creek banks, fields.","Do not touch or eat. If any was swallowed, call 911 immediately. If sap got on skin or eyes, rinse well and call Poison Control.","purple spots,purple blotches,white flowers,umbrella,lacy,fern,tall,smooth stem,carrot,parsley","field water yard"],
+["whem","Water hemlock","deadly","Umbrella clusters of white flowers, toothed leaflets, thick roots. Stem may be streaked purple. One of the most poisonous plants in North America.","Wet places: marshes, creek edges, ditches.","Do not touch or eat. Any swallowing is a 911 emergency, even before symptoms.","white flowers,umbrella,marsh,creek,wet,toothed leaves,root,parsnip,purple streaks,tall","water"],
+["parsnip","Wild parsnip","irritant","Flat-topped clusters of YELLOW flowers on a tall grooved stem.","Roadsides and fields, early to midsummer.","Sap plus sunlight causes burns and blisters. Wash the skin and keep it out of the sun for at least 48 hours. See a doctor for large blisters or eye contact.","yellow flowers,umbrella,grooved stem,roadside,blister,burn,tall","field"],
+["nettle","Stinging nettle / wood nettle","irritant","Toothed leaves and stems covered in fine stinging hairs.","Moist woods, river bottoms, field edges.","Don't rub. Rinse with water, lift off hairs with tape. Usually fades in hours.","stinging,hairs,toothed leaves,burning,sting,prickly","woods water camp"],
+["poke","Pokeweed","poison","Big smooth leaves, thick red-purple stem, drooping strings of dark purple berries.","Yards, fence rows, clearings.","Don't eat any part. Keep kids away from the berries. Call Poison Control if swallowed.","purple berries,red stem,pink stem,drooping,clusters,big leaves,magenta","yard field woods"],
+["jimson","Jimsonweed","deadly","White or purple trumpet flowers, jagged leaves, spiny round seed pod.","Farm fields, barnyards, disturbed ground.","Don't eat or handle. Swallowing is a 911 emergency (confusion, hot dry skin, big pupils).","trumpet,spiny pod,spiky pod,seed pod,white flower,jagged leaves,thorn apple","field"],
+["night","Bittersweet nightshade","poison","Climbing vine with purple star-shaped flowers, yellow centers, berries that turn green to red.","Fence rows, damp edges, yards.","Don't eat the berries. Call Poison Control if swallowed.","purple flowers,star,red berries,vine,yellow center","yard field water"],
+["snakeroot","White snakeroot","poison","Knee-to-waist high, toothed heart-shaped leaves, flat clusters of fuzzy white flowers in late summer and fall.","Shady woods and edges.","Don't eat it. It can also poison people through milk from animals that grazed on it.","white flowers,fuzzy,heart shaped leaves,shade,fall","woods"],
+["mayapple","Mayapple","poison","One or two umbrella-like leaves about a foot high, single white flower under the leaves, green-to-yellow fruit.","Spring woods, in patches.","Leaves, roots and unripe fruit are poisonous. Don't eat it. Call Poison Control if swallowed.","umbrella leaf,umbrella leaves,white flower,yellow fruit,patch,spring","woods"],
+["cap","Death cap and destroying angel mushrooms","deadly","White, or pale greenish cap, gills underneath, ring on the stem, cup or bulb at the base. Some look harmless.","Woods and lawns near trees, summer and fall.","If any wild mushroom was eaten, call Poison Control or 911 now. Symptoms can start many hours later, so don't wait.","mushroom,white cap,gills,ring,bulb,toadstool","woods yard camp"],
+["morel","False morels","deadly","Spring lookalikes of true morels: wrinkled or brain-like cap rather than a true honeycomb of pits, often with cottony or solid insides.","Spring woods during morel season.","Don't eat any morel unless an experienced person has checked it. If eaten and unwell, call Poison Control or 911.","morel,brain,wrinkled,mushroom,spring","woods"],
+["queen","Queen Anne's lace (hemlock look-alike)","look","Hairy stem with no purple blotches, flat white flower cluster often with one dark floret in the middle.","Roadsides and fields.","It looks very much like deadly hemlock. Treat any white umbrella flower as dangerous.","hairy stem,white flowers,umbrella,lace,dark center,wild carrot","field yard"],
+["creeper","Virginia creeper (ivy look-alike)","look","Usually FIVE leaflets; blue-black berries.","Woods, fences, walls.","Not poison ivy, but its sap and berries can still cause trouble. Poison ivy often grows beside it.","five leaves,5 leaves,five leaflets,vine,blue berries","woods yard"],
+["boxelder","Boxelder seedling (ivy look-alike)","look","Young plants have three leaflets, but leaves and twigs grow in OPPOSITE pairs. Poison ivy alternates.","Creek bottoms, yards.","If unsure, don't touch it.","opposite leaves,three leaves,3 leaves,sapling,green twig","water yard woods"],
+["dandelion","Dandelion","look","Jagged basal leaves, one yellow flower head on a hollow leafless stalk with milky sap.","Lawns and fields.","A common, familiar plant. Lawns may be sprayed.","yellow flower,jagged leaves,milky,puffball,lawn","yard field"],
+["plantain","Broadleaf plantain","look","Low rosette of oval leaves with strong parallel veins; thin upright seed spike.","Lawns, paths, campsites.","A common, familiar plant.","parallel veins,oval leaves,rosette,seed spike,low","yard camp field"]
+];
+// Animals and insects: same order as PLANTS, plus group
+var CREATURES=[
+["copperhead","Eastern copperhead","danger","Tan snake with darker hourglass bands, narrow at the spine. Triangle-shaped head.","Rocky wooded hillsides, southern half of Indiana. Uncommon near Terre Haute.","Back away. Never handle. A bite is a 911 emergency.","snake,hourglass,bands,copper,tan,brown,triangle head","woods camp","animal"],
+["rattler","Timber rattlesnake","danger","Large heavy snake, dark zigzag bands, black tail with a rattle.","Endangered; mainly south-central Indiana forests.","Back away. Never handle or kill (it is protected). A bite is a 911 emergency.","snake,rattle,zigzag,black tail,large","woods","animal"],
+["watersnake","Northern watersnake","harmless","Dark banded snake in or near water. Often mistaken for a cottonmouth.","Creeks, ponds, rivers.","Not venomous, but will bite if grabbed. Leave it alone.","snake,water,swimming,banded,dark","water","animal"],
+["milksnake","Eastern milksnake","harmless","Gray or tan with reddish-brown blotches edged in black. Often mistaken for a copperhead.","Woods, barns, fields.","Not venomous. Leave it alone.","snake,blotches,red,saddles,barn","woods field yard","animal"],
+["garter","Garter snake","harmless","Small dark snake with light stripes running head to tail.","Yards, fields, woods edges.","Harmless to people in most cases. Leave it alone.","snake,stripes,striped,yellow stripe,small","yard field water","animal"],
+["snapper","Common snapping turtle","caution","Large rough shell, long ridged tail, hooked jaw.","Ponds, creeks, roads in early summer.","Keep hands away. It can reach surprisingly far. Don't pick it up by the tail.","turtle,shell,long tail,hooked,pond","water","animal"],
+["toad","American toad","harmless","Brown, warty, hops in short jumps.","Yards and woods, mostly at night.","Harmless to watch. Wash hands after touching and keep dogs from mouthing it.","toad,warts,warty,hopping,frog","yard woods water","animal"],
+["coyote","Coyote","caution","Looks like a slim gray-tan dog with pointed ears and a bushy tail held low.","Fields, woods, edges of town.","Don't feed it. Stand tall, shout and back away slowly. Keep pets leashed.","coyote,dog,howling,bushy tail,gray","field woods yard camp","animal"],
+["raccoon","Raccoon","caution","Black mask, ringed tail.","Woods, campsites, trash cans.","Don't feed or touch. A daytime, staggering or aggressive one may be sick. Any bite needs a doctor today (rabies).","raccoon,mask,ringed tail,trash","camp yard woods water","animal"],
+["skunk","Striped skunk","caution","Black with two white stripes.","Fields, yards, den sites.","Back away quietly. A raised tail or stamping means it may spray. Bites need a doctor (rabies).","skunk,black and white,white stripes,smell,stink","yard field camp","animal"],
+["bat","Little brown bat","caution","Small brown flying mammal, out at dusk.","Attics, trees, near water.","Never touch one. If a bat may have touched you, or was in a room with a sleeper or child, call a doctor or health department now (rabies).","bat,wings,flying,dusk","yard woods water camp","animal"],
+["deer","White-tailed deer","harmless","Brown deer that raises its white tail when alarmed.","Woods, fields, roads.","Watch for them when driving at dusk, especially in fall. Don't approach fawns.","deer,antlers,white tail,fawn,hoof","woods field","animal"],
+["widow","Black widow","danger","Shiny black spider with a red hourglass under the belly.","Woodpiles, sheds, under rocks.","Don't touch. If bitten, wash, apply a cold cloth and call Poison Control. Call 911 for bad cramps or trouble breathing.","spider,shiny black,red hourglass,red mark","yard camp field","bug"],
+["recluse","Brown recluse","danger","Tan-brown spider with a dark violin shape behind the eyes.","Mainly southern and western Indiana; boxes, closets, sheds.","Don't touch. If bitten, wash, apply a cold cloth and see a doctor, especially if a sore darkens or spreads.","spider,violin,brown spider,fiddle","yard","bug"],
+["blacktick","Blacklegged (deer) tick","caution","Very small tick with black legs; reddish-brown body.","Woods and brush; can be active on mild winter days.","Remove with tweezers, straight up. It can spread Lyme disease; see a doctor for rash or fever.","tick,tiny,black legs,deer tick","woods field camp","bug"],
+["lonestar","Lone star tick","caution","Brown tick; females have one white dot on the back.","Woods and tall grass.","Remove with tweezers. See a doctor for rash or fever, or an allergic reaction after eating red meat.","tick,white dot,white spot","woods field camp","bug"],
+["dogtick","American dog tick","caution","Brown tick with whitish patterned back, larger than a deer tick.","Grassy fields and trail edges.","Remove with tweezers. See a doctor for fever or rash.","tick,white markings,large tick","field woods yard","bug"],
+["chigger","Chiggers","caution","Mites too small to see; very itchy red bumps around socks and waistband.","Tall grass and brush in summer.","Shower with soap, wash clothes, use anti-itch cream. Don't scratch open.","chigger,tiny,itchy bumps,red bumps,mites,waistband","field woods camp","bug"],
+["mosquito","Mosquitoes","caution","Thin flying insect with long legs; whining sound.","Near still water, evenings, warm months.","Use repellent. See a doctor for fever or bad headache after bites.","mosquito,whining,buzzing,long legs,bites","water camp yard","bug"],
+["jacket","Yellowjacket","caution","Smooth bright yellow and black wasp. Often nests in the ground.","Picnics, trash, lawns; late summer.","Move away calmly. Don't swat or block the nest. Trouble breathing after a sting is a 911 emergency.","wasp,yellow and black,ground nest,sting,bee","yard camp field","bug"],
+["hornet","Bald-faced hornet","caution","Large black wasp with white face. Gray football-shaped paper nest.","Trees and eaves.","Stay well away from the nest. Trouble breathing after a sting is a 911 emergency.","hornet,black and white,paper nest,football,wasp","woods yard","bug"],
+["paperwasp","Paper wasp","caution","Slender wasp with dangling legs; open umbrella-shaped comb nest.","Eaves, decks, railings.","Leave the nest alone. Trouble breathing after a sting is a 911 emergency.","wasp,open nest,comb,dangling legs,eaves","yard camp","bug"],
+["honeybee","Honey bee","harmless","Fuzzy amber and black bee carrying pollen.","Flowers.","Leave it alone. If stung, scrape the stinger out. Trouble breathing is a 911 emergency.","bee,fuzzy,pollen,honey","yard field","bug"],
+["saddleback","Saddleback caterpillar","caution","Green saddle with a brown center; spiny ends.","Leaves in late summer.","Don't touch. Lift spines off with tape, wash, apply cold. See a doctor for a strong reaction.","caterpillar,green,saddle,spines,spiny","woods yard","bug"],
+["wheelbug","Wheel bug","caution","Large gray insect with a cog-like crest on its back.","Gardens and trees, late summer and fall.","Don't pick it up; the bite is very painful. It eats pests.","gray bug,wheel,cog,crest","yard field","bug"]
+];
+var ALL=PLANTS.map(function(p){return p.concat("plant")}).concat(CREATURES);
+// Wikipedia article used for each picture
+var WIKI={ivy:"Toxicodendron radicans",sumac:"Toxicodendron vernix",phem:"Conium maculatum",whem:"Cicuta maculata",nettle:"Urtica dioica",poke:"Phytolacca americana",jimson:"Datura stramonium",night:"Solanum dulcamara",snakeroot:"Ageratina altissima",mayapple:"Podophyllum peltatum",cap:"Amanita bisporigera",morel:"Gyromitra esculenta",queen:"Daucus carota",creeper:"Parthenocissus quinquefolia",boxelder:"Acer negundo",dandelion:"Taraxacum officinale",plantain:"Plantago major",
+copperhead:"Agkistrodon contortrix",rattler:"Timber rattlesnake",watersnake:"Nerodia sipedon",milksnake:"Lampropeltis triangulum",garter:"Thamnophis sirtalis",snapper:"Common snapping turtle",toad:"American toad",coyote:"Coyote",raccoon:"Raccoon",skunk:"Striped skunk",bat:"Little brown bat",deer:"White-tailed deer",widow:"Latrodectus mactans",recluse:"Brown recluse spider",blacktick:"Ixodes scapularis",lonestar:"Amblyomma americanum",dogtick:"Dermacentor variabilis",chigger:"Trombiculidae",mosquito:"Mosquito",jacket:"Yellowjacket",hornet:"Dolichovespula maculata",paperwasp:"Paper wasp",honeybee:"Western honey bee",saddleback:"Acharia stimulea",wheelbug:"Arilus cristatus"};
+// [id, title, keywords, text]
+var HAZARDS=[
+["spider","Spider bite","spider bite,spider bit","Wash with soap and water, apply a cold cloth and keep the area raised. Call Poison Control. Call 911 for trouble breathing, severe cramps or a fast-spreading reaction."],
+["animal","Animal bite or bat contact","animal bite,dog bite,raccoon,bat,rabies,scratched","Wash the wound with soap and running water for 15 minutes. See a doctor the same day and ask about rabies. Don't try to catch the animal."],
+["eaten","Someone ate a plant or mushroom","ate,eaten,swallowed,tasted,chewed,poisoned","Call 911 if they collapse, have a seizure or trouble breathing. Otherwise call Poison Control: 1-800-222-1222. Don't make them vomit. Keep a sample or photo of the plant."],
+["snake","Snakebite","snake,snakebite,copperhead,rattlesnake,cottonmouth","Call 911. Move away from the snake, stay calm and still. Remove rings and tight clothing. Cover loosely with a clean dry bandage. NO tourniquet, ice, cutting or sucking. Don't try to catch the snake.\nLocally: venomous snakes are rarely reported right around Terre Haute. Copperheads live in the southern half of Indiana, so be careful on rocky, wooded hillsides."],
+["allergy","Bee stings and allergic reactions","bee,wasp,hornet,sting,allergy,allergic,epipen","Trouble breathing, swollen face or throat, or fainting: use an epinephrine pen if available and call 911. Otherwise scrape out a stinger, wash, and apply a cold cloth."],
+["tick","Ticks","tick,ticks,lyme","Grip close to the skin with fine tweezers and pull straight up, steadily. Wash the area. Don't burn or smother it. See a doctor if a rash or fever appears in the next few weeks."],
+["cold","Hypothermia and frostbite","cold,hypothermia,frostbite,freezing,shivering,fell in","Confusion, slurred speech, clumsiness or strong shivering: call 911. Get out of wind and wet, remove wet clothes, wrap in dry layers and warm the chest and head first. Handle gently. Don't rub frostbite."],
+["heat","Heat illness","heat,hot,sunstroke,heatstroke,dehydrated,dizzy","Confusion or fainting in the heat: call 911 and cool the person at once with water, ice and shade. For milder symptoms, rest in shade and sip water."],
+["ice","Ice on ponds and rivers","ice,pond,thin ice","Stay off ice unless it is known to be safe, especially on rivers. If someone falls through, call 911. Don't go out after them: reach with a branch or throw a rope."],
+["storm","Lightning and tornadoes","lightning,thunder,storm,tornado","If you hear thunder, get inside a building or hard-topped car. Avoid lone trees, water and high ground. In a tornado warning, get to a sturdy building; otherwise lie flat in a low spot, watching for flooding, and cover your head."],
+["lost","Lost","lost,stranded,can't find my way","STOP: Stop, Think, Observe, Plan. Call 911 while you have battery. Stay put if you don't know the way. Give three blasts on a whistle. Stay dry and warm."],
+["water","Drinking water","drink,drinking,thirsty,purify,boil","Treat all creek, river and pond water. Boil it at a rolling boil for 1 minute. Filters and tablets don't remove farm chemicals, so carry water from home when you can."]
+];
+var TIPS=[
+["t1","Tell someone your plan","Say where you're going and when you'll be back."],
+["t2","Carry the basics","Water, snacks, flashlight, whistle, first aid kit, extra layer, fire starter, charged phone and a paper map."],
+["t3","Dress for Indiana weather","Layers, not cotton in cold weather. Rain jacket. Long pants and boots in brush."],
+["t4","Watch where hands and feet go","Look before stepping over logs or reaching into rocks and brush."],
+["t5","Check for ticks","Check yourself, kids and pets after every outing."],
+["t6","Orange in hunting season","Wear blaze orange in fall and winter and check the Indiana DNR hunting dates."],
+["t7","Turn back early","Watch the daylight and the radar. Winter days are short."],
+["t8","Leave wild food alone","Only eat a wild plant or mushroom after a local expert has identified it in person."]
+];
+
+/* ===== HELPERS ===== */
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function load(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function has(text,word){return new RegExp("(^|[^a-z0-9])"+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"($|[^a-z0-9])").test(text)}
+function byId(list,id){return list.filter(function(x){return x[0]===id})[0]}
+var favs=load("tg:favs",[]), answers=load("tg:answers",[]), reports=load("tg:reports",[]);
+var LABEL={deadly:"DEADLY",poison:"Poisonous",irritant:"Skin hazard",look:"Look-alike / common",danger:"DANGEROUS",caution:"Use caution",harmless:"Usually harmless"};
+
+function favBtn(id){return '<button class="btn alt small" data-fav="'+id+'">'+(favs.indexOf(id)>=0?"★ Saved":"☆ Save")+'</button>'}
+function repBtn(about){return '<button class="btn alt small" data-rep="'+esc(about)+'">Report a mistake</button>'}
+var pics=load("tg:pics",{});
+function picHtml(id){var x=pics[id];return x?'<img crossorigin="anonymous" loading="lazy" src="'+esc(x.url)+'" alt="Reference photo"><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(x.file)+'">Photo: Wikimedia Commons (credit and license)</a>':'<p class="note">No picture loaded yet.</p>'}
+function plantCard(p){return '<div class="card"><h3>'+esc(p[1])+'</h3><span class="tag '+p[2]+'">'+LABEL[p[2]]+'</span><div class="pic" data-pic="'+p[0]+'">'+picHtml(p[0])+'</div><p><b>Look for:</b> '+esc(p[3])+'</p><p><b>Where:</b> '+esc(p[4])+'</p><p><b>What to do:</b> '+esc(p[5])+'</p><div class="row">'+favBtn("p:"+p[0])+repBtn(p[1])+'</div></div>'}
+function hazCard(h){return '<div class="card"><h3>'+esc(h[1])+'</h3><p style="white-space:pre-wrap">'+esc(h[3])+'</p><div class="row">'+favBtn("h:"+h[0])+repBtn(h[1])+'</div></div>'}
+function tipCard(t){return '<div class="card"><h3>'+esc(t[1])+'</h3><p>'+esc(t[2])+'</p><div class="row">'+favBtn("t:"+t[0])+repBtn(t[1])+'</div></div>'}
+
+function getPics(){
+  var ids=Object.keys(WIKI).filter(function(id){return !pics[id]});
+  if(!ids.length)return Promise.resolve();
+  var batches=[];while(ids.length)batches.push(ids.splice(0,40));
+  return Promise.all(batches.map(function(b){
+    var u="https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=500&pilimit=50&titles="+b.map(function(id){return encodeURIComponent(WIKI[id])}).join("%7C");
+    return fetch(u).then(function(r){return r.json()}).then(function(j){
+      var q=j.query||{},map={},byTitle={};
+      (q.normalized||[]).concat(q.redirects||[]).forEach(function(n){map[n.from]=n.to});
+      Object.keys(q.pages||{}).forEach(function(k){byTitle[q.pages[k].title]=q.pages[k]});
+      b.forEach(function(id){var t=WIKI[id],n=0;while(map[t]&&n++<4)t=map[t];var pg=byTitle[t];if(pg&&pg.thumbnail)pics[id]={url:pg.thumbnail.source,file:pg.pageimage}});
+    });
+  })).then(function(){
+    save("tg:pics",pics);
+    [].forEach.call(document.querySelectorAll("[data-pic]"),function(d){d.innerHTML=picHtml(d.getAttribute("data-pic"))});
+  });
+}
+function savePics(){
+  var s=$("picstatus");s.textContent="Getting pictures…";
+  getPics().then(function(){
+    if(!window.caches){s.textContent="Pictures show while online. Offline saving works only from the web address.";return}
+    var ids=Object.keys(pics),done=0,fail=0;
+    return caches.open("tg-pics").then(function(c){
+      return ids.reduce(function(chain,id){return chain.then(function(){
+        return fetch(pics[id].url,{mode:"cors"}).then(function(r){if(!r.ok)throw 0;return c.put(pics[id].url,r)}).then(function(){done++},function(){fail++}).then(function(){s.textContent="Saved "+done+" of "+Object.keys(WIKI).length+" pictures…"});
+      })},Promise.resolve());
+    }).then(function(){
+      var miss=ALL.filter(function(p){return !pics[p[0]]}).map(function(p){return p[1]});
+      s.textContent="Saved "+done+" pictures for offline use."+(fail?" "+fail+" failed; tap again to retry.":"")+(miss.length?" No picture found for: "+miss.join(", ")+".":"");
+    });
+  }).catch(function(){s.textContent="Couldn't get pictures. Check the Wi-Fi and try again."});
+}
+function fillList(f){
+  $("plantlist").innerHTML=ALL.filter(function(p){return f==="all"||p[p.length-1]===f}).map(function(p){return '<details><summary>'+esc(p[1])+' <span class="tag '+p[2]+'">'+LABEL[p[2]]+'</span></summary>'+plantCard(p)+'</details>'}).join("");
+}
+function render(){
+  fillList("all");
+  $("hazlist").innerHTML=HAZARDS.map(function(h){return '<details><summary>'+esc(h[1])+'</summary>'+hazCard(h)+'</details>'}).join("");
+  $("tiplist").innerHTML=TIPS.map(tipCard).join("");
+  renderSaved();
+}
+function renderSaved(){
+  var out=favs.map(function(f){var k=f.slice(0,1),id=f.slice(2),x=byId(k==="p"?ALL:k==="h"?HAZARDS:TIPS,id);return x?(k==="p"?plantCard(x):k==="h"?hazCard(x):tipCard(x)):""}).join("");
+  out+=answers.map(function(a,i){return '<div class="card"><p class="note">Saved AI answer: '+esc(a.q)+'</p><div class="ai">'+esc(a.a)+'</div><div class="row"><button class="btn alt small" data-del="'+i+'">Remove</button></div></div>'}).join("");
+  $("favs").innerHTML=out||'<p class="note">Nothing saved yet. Tap ☆ Save on any plant or tip.</p>';
+  var m=location.hostname.match(/^(.+)\.github\.io$/), repo=location.pathname.split("/")[1];
+  $("reports").innerHTML=reports.length?reports.map(function(r,i){
+    var link=m&&repo?'<a class="btn alt small" target="_blank" rel="noopener" href="https://github.com/'+m[1]+'/'+repo+'/issues/new?title='+encodeURIComponent("Correction: "+r.about)+'&body='+encodeURIComponent(r.text)+'">Post to GitHub</a>':"";
+    return '<div class="card"><p><b>'+esc(r.about)+'</b> ('+esc(r.date)+')</p><p>'+esc(r.text)+'</p><div class="row">'+link+'<button class="btn alt small" data-copy="'+i+'">Copy</button><button class="btn alt small" data-rmrep="'+i+'">Delete</button></div></div>'
+  }).join(""):'<p class="note">No reports.</p>';
+}
+function reportForm(about,where){
+  var d=document.createElement("div");d.className="card";
+  d.innerHTML='<p><b>What was wrong about "'+esc(about)+'"?</b></p><textarea></textarea><div class="row"><button class="btn small">Save report</button></div>';
+  d.querySelector("button").onclick=function(){
+    var t=d.querySelector("textarea").value.trim();if(!t)return;
+    reports.push({about:about,text:t,date:new Date().toLocaleDateString()});save("tg:reports",reports);
+    d.innerHTML="<p>Saved. See it under the Saved tab.</p>";renderSaved();
+  };
+  where.parentNode.insertBefore(d,where.nextSibling);d.querySelector("textarea").focus();
+}
+
+/* ===== ANSWER LOGIC (works offline) ===== */
+var EMERGENCY=/\b(can'?t breathe|trouble breathing|not breathing|unconscious|passed out|seizure|ate|eaten|swallowed|bit me|bitten|snakebite|throat)\b/;
+function emergencyBox(){return '<div class="warn"><b>If this is happening now, call 911.</b><br>Poison Control: 1-800-222-1222</div>'}
+function matches(t){
+  return ALL.map(function(p){
+    var score=p[6].split(",").reduce(function(n,k){return n+(has(t,k)?1:0)},0);
+    var name=p[1].toLowerCase().split(" (")[0].split(" /")[0];
+    if(has(t,name))score+=10;
+    return{p:p,s:score}
+  }).filter(function(m){return m.s>1}).sort(function(a,b){return b.s-a.s}).slice(0,3);
+}
+function offlineAnswer(t){
+  var out="";
+  HAZARDS.filter(function(h){return h[2].split(",").some(function(k){return has(t,k)})}).slice(0,3).forEach(function(h){out+=hazCard(h)});
+  var m=matches(t);
+  if(m.length){out+='<p><b>'+(m[0].s>=10?"Here's what I have:":"Possible matches (not a confirmed ID):")+'</b></p>'+m.map(function(x){return plantCard(x.p)}).join("")}
+  if(!out)out='<div class="card"><p>I couldn\'t match that. <b>That does not mean it\'s safe.</b> Don\'t touch or eat it.</p><p>Try describing the leaves (how many leaflets), flower color, berries, stem and where it grows.</p></div>';
+  return out;
+}
+
+/* ===== GEMINI (optional, online) ===== */
+var MODELS=["gemini-flash-latest","gemini-3.6-flash","gemini-3.5-flash","gemini-3.5-flash-lite"];
+function getKey(){return (load("tg:apikey","")||load("hcc:apikey","")||"").trim()}
+function gemini(contents,key,system){
+  var i=0;
+  function next(){
+    if(i>=MODELS.length)return Promise.reject(new Error("Google didn't accept any model name."));
+    var body={contents:contents,generationConfig:{maxOutputTokens:8192}};
+    if(system)body.systemInstruction={parts:[{text:system}]};
+    return fetch("https://generativelanguage.googleapis.com/v1beta/models/"+MODELS[i++]+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify(body)}).then(function(r){
+      return r.json().then(function(j){
+        if(r.status===404)return next();
+        if(!r.ok)throw new Error(r.status===429?"Google's free limit is used up for now.":(j.error&&j.error.message)||"Error "+r.status);
+        var c=j.candidates&&j.candidates[0];
+        var t=c&&c.content&&c.content.parts?c.content.parts.map(function(p){return p.text||""}).join(""):"";
+        if(!t)throw new Error("No answer came back.");
+        return t;
+      })
+    })
+  }
+  return next();
+}
+var SYSTEM="You are a cautious plant, animal, insect and outdoor safety helper for Terre Haute, Indiana and the surrounding Wabash Valley. Use short, plain sentences. No tables. When identifying a plant, animal, spider or insect from a photo or description, start with its common name, then give the likely species, confidence (low, medium or high), the features you used, dangerous look-alikes, and what to do. NEVER say a wild plant or mushroom is safe to eat or touch, never encourage touching or catching an animal, and never help someone prepare one to eat, even if asked. If a photo is unclear ask for a closer or wider one. For possible poisoning, bites, breathing trouble or other emergencies, say first to call 911, or Poison Control at 1-800-222-1222.";
+
+/* ===== CHAT ===== */
+var history_=[], photo=null, busy=false;
+function add(html){var d=document.createElement("div");d.innerHTML=html;$("chat").appendChild(d);return d}
+function submit(){
+  if(busy)return;
+  var text=$("q").value.trim(), img=photo;
+  if(!text&&!img)return;
+  var low=text.toLowerCase().replace(/’/g,"'");
+  var mine=add('<div class="you">'+(img?'<img src="'+img+'" alt="Your photo">':"")+esc(text||"What is this?")+'</div>');
+  $("q").value="";photo=null;$("preview").innerHTML="";
+  var alarm=EMERGENCY.test(low);
+  if(alarm)add(emergencyBox());
+  var key=getKey();
+  if(!key||!navigator.onLine){
+    if(img)add('<div class="card"><p>I can\'t identify photos '+(navigator.onLine?"without a key (see Settings)":"without internet")+'. Describe the plant in words instead.</p></div>');
+    if(text)add(offlineAnswer(low));
+    mine.scrollIntoView();return;
+  }
+  if(alarm&&text)add(offlineAnswer(low));
+  var parts=[{text:text||"Identify what is in this photo and tell me about any hazard."}];
+  if(img)parts.push({inlineData:{mimeType:"image/jpeg",data:img.split(",")[1]}});
+  var turn={role:"user",parts:parts};
+  var wait=add('<div class="card">Thinking…</div>');busy=true;$("go").disabled=true;
+  mine.scrollIntoView();
+  var spot=$("spot").value?" The user says they are: "+$("spot").selectedOptions[0].text+".":"";
+  gemini(history_.slice(-6).concat([turn]),key,SYSTEM+spot+" Today is "+new Date().toDateString()+".").then(function(a){
+    history_.push(turn,{role:"model",parts:[{text:a}]});
+    wait.innerHTML='<div class="card"><div class="ai">'+esc(a.replace(/\*\*/g,"").replace(/^#+\s*/gm,""))+'</div><p class="note">AI can get this wrong. Don't rely on it to touch or eat anything.</p><div class="row"><button class="btn alt small">☆ Save answer</button>'+repBtn("AI answer: "+a.slice(0,60))+'</div></div>';
+    var b=wait.querySelector("button");
+    var al=a.toLowerCase(),like=ALL.map(function(p){var n=p[1].toLowerCase().split(" (")[0].split(" /")[0].replace(/^(eastern|northern|american|common|little|white-tailed|striped) /,"").replace(/(es|s)$/,"");return{p:p,i:al.indexOf(n)}}).filter(function(m){return m.i>=0}).sort(function(x,y){return x.i-y.i}).slice(0,3);
+    if(like.length){var d=document.createElement("div");d.innerHTML="<p><b>Compare with these from the field guide:</b></p>"+like.map(function(m){return plantCard(m.p)}).join("");wait.appendChild(d)}
+    b.onclick=function(){answers.push({q:text||"Photo",a:a.replace(/\*\*/g,"")});save("tg:answers",answers);b.textContent="★ Saved";b.disabled=true;renderSaved()};
+  }).catch(function(e){
+    wait.innerHTML='<div class="card"><p>The AI couldn\'t answer: '+esc(e.message)+'</p></div>'+(text?offlineAnswer(low):"");
+  }).then(function(){busy=false;$("go").disabled=false});
+}
+
+/* ===== EVENTS ===== */
+function tab(n){
+  [].forEach.call(document.querySelectorAll("nav button"),function(b){b.classList.toggle("on",b.getAttribute("data-tab")===n)});
+  [].forEach.call(document.querySelectorAll(".view"),function(v){v.classList.toggle("on",v.id==="v-"+n)});
+  window.scrollTo(0,0);
+}
+document.addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  if(t.hasAttribute("data-f"))fillList(t.getAttribute("data-f"));
+  else if(t.hasAttribute("data-tab"))tab(t.getAttribute("data-tab"));
+  else if(t.hasAttribute("data-fav")){
+    var id=t.getAttribute("data-fav"),i=favs.indexOf(id);if(i>=0)favs.splice(i,1);else favs.push(id);save("tg:favs",favs);
+    [].forEach.call(document.querySelectorAll('[data-fav="'+id+'"]'),function(b){b.textContent=i>=0?"☆ Save":"★ Saved"});renderSaved();
+  }
+  else if(t.hasAttribute("data-rep"))reportForm(t.getAttribute("data-rep"),t.parentNode);
+  else if(t.hasAttribute("data-del")){answers.splice(+t.getAttribute("data-del"),1);save("tg:answers",answers);renderSaved()}
+  else if(t.hasAttribute("data-rmrep")){reports.splice(+t.getAttribute("data-rmrep"),1);save("tg:reports",reports);renderSaved()}
+  else if(t.hasAttribute("data-copy")){var r=reports[+t.getAttribute("data-copy")];if(navigator.clipboard)navigator.clipboard.writeText(r.about+": "+r.text).then(function(){t.textContent="Copied"},function(){})}
+});
+$("report").onclick=function(){$("reportform").innerHTML="<span></span>";reportForm("General",$("reportform").firstChild)};
+$("pick").innerHTML='<option value="">Choose a plant, animal or bug</option>'+ALL.map(function(p){return '<option value="'+p[0]+'">'+esc(p[1])+'</option>'}).join("");
+$("pick").onchange=function(){if(this.value)add(plantCard(byId(ALL,this.value))).scrollIntoView();this.value=""};
+$("spot").onchange=function(){
+  var s=this.value;if(!s)return;
+  var names=ALL.filter(function(p){return p[2]!=="look"&&p[2]!=="harmless"&&p[7].split(" ").indexOf(s)>=0}).map(function(p){return p[1]});
+  var m=new Date().getMonth(), season=(m>=10||m<=2)?"It's cold season: many plants are bare, but poison ivy vines and dried stems can still cause trouble. Watch for hypothermia and thin ice.":"Watch for ticks, heat and storms.";
+  add('<div class="card"><h3>Watch out for</h3><ul>'+names.map(function(n){return "<li>"+esc(n)+"</li>"}).join("")+'</ul><p>'+season+'</p></div>').scrollIntoView();
+};
+$("locate").onclick=function(){
+  var w=$("where");if(!navigator.geolocation){w.textContent="Location isn't available. Using Terre Haute.";return}
+  w.textContent="Checking…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    var r=Math.PI/180,a=p.coords.latitude*r,b=39.4667*r,d=Math.acos(Math.min(1,Math.sin(a)*Math.sin(b)+Math.cos(a)*Math.cos(b)*Math.cos((p.coords.longitude+87.4139)*r)))*3959;
+    w.textContent=d<=60?"You're about "+Math.round(d)+" miles from Terre Haute. This guide fits your area.":"You're about "+Math.round(d)+" miles from Terre Haute. Plants and snakes there may differ, so use extra care.";
+  },function(){w.textContent="Couldn't get your location. Using Terre Haute."},{timeout:10000});
+};
+$("go").onclick=submit;
+$("clear").onclick=function(){$("chat").innerHTML="";history_=[];photo=null;$("preview").innerHTML="";$("q").value=""};
+$("file").onchange=function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  var u=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    var s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    photo=c.toDataURL("image/jpeg",.85);URL.revokeObjectURL(u);$("preview").innerHTML='<img src="'+photo+'" alt="Photo ready to send">';
+  };
+  img.onerror=function(){$("preview").textContent="Couldn't read that photo."};
+  img.src=u;
+};
+$("savekey").onclick=function(){
+  var k=$("key").value.trim()||getKey(),s=$("keystatus");if(!k){s.textContent="Paste a key first.";return}
+  save("tg:apikey",k);s.textContent="Testing…";
+  gemini([{role:"user",parts:[{text:"Reply OK"}]}],k).then(function(){s.textContent="It works. Photo identification is on."},function(e){s.textContent="That didn't work: "+e.message});
+};
+if(getKey())$("keystatus").textContent="A key is saved on this iPad.";
+render();
+$("savepics").onclick=savePics;
+if(navigator.onLine)getPics().catch(function(){});
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>
